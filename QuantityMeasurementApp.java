@@ -1,9 +1,10 @@
 public class QuantityMeasurementApp {
 
-    // Step 1: Enum for units
     enum LengthUnit {
         FEET(1.0),
-        INCH(1.0 / 12.0);  // 1 inch = 1/12 feet
+        INCH(1.0 / 12.0),
+        YARD(3.0),
+        CENTIMETER(0.393701 / 12.0); // converted to feet
 
         private final double toFeetFactor;
 
@@ -16,7 +17,6 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // Step 2: Generic Quantity class
     static class QuantityLength {
         private final double value;
         private final LengthUnit unit;
@@ -40,7 +40,6 @@ public class QuantityMeasurementApp {
 
             QuantityLength other = (QuantityLength) obj;
 
-            // Compare after converting to same unit (feet)
             return Double.compare(this.toBaseUnit(), other.toBaseUnit()) == 0;
         }
 
@@ -50,15 +49,14 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // Main method demo
     public static void main(String[] args) {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength q2 = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.YARD);
+        QuantityLength q2 = new QuantityLength(3.0, LengthUnit.FEET);
 
         System.out.println(q1.equals(q2)); // true
 
-        QuantityLength q3 = new QuantityLength(1.0, LengthUnit.INCH);
-        QuantityLength q4 = new QuantityLength(1.0, LengthUnit.INCH);
+        QuantityLength q3 = new QuantityLength(1.0, LengthUnit.CENTIMETER);
+        QuantityLength q4 = new QuantityLength(0.393701, LengthUnit.INCH);
 
         System.out.println(q3.equals(q4)); // true
     }
