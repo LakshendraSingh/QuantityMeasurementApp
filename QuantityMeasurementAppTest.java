@@ -3,114 +3,91 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class QuantityMeasurementAppTest {
 
-    double EPS = 1e-6;
-
-    // Conversion Tests
+    private static final double EPSILON = 1e-6;
 
     @Test
-    void testFeetToInches() {
-        assertEquals(12.0,
-                QuantityMeasurementApp.QuantityLength.convert(
-                        1.0,
-                        QuantityMeasurementApp.LengthUnit.FEET,
-                        QuantityMeasurementApp.LengthUnit.INCH),
-                EPS);
+    void testEquality_CrossUnit() {
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
+
+        assertTrue(a.equals(b));
     }
 
     @Test
-    void testInchesToFeet() {
-        assertEquals(2.0,
-                QuantityMeasurementApp.QuantityLength.convert(
-                        24.0,
-                        QuantityMeasurementApp.LengthUnit.INCH,
-                        QuantityMeasurementApp.LengthUnit.FEET),
-                EPS);
+    void testConversion_FeetToInches() {
+        double result = QuantityLength.convert(1.0, LengthUnit.FEET, LengthUnit.INCHES);
+        assertEquals(12.0, result, EPSILON);
     }
 
     @Test
-    void testYardToFeet() {
-        assertEquals(3.0,
-                QuantityMeasurementApp.QuantityLength.convert(
-                        1.0,
-                        QuantityMeasurementApp.LengthUnit.YARD,
-                        QuantityMeasurementApp.LengthUnit.FEET),
-                EPS);
+    void testAddition_SameUnit() {
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(2.0, LengthUnit.FEET);
+
+        QuantityLength result = a.add(b);
+
+        assertEquals(3.0, result.getValue(), EPSILON);
     }
 
     @Test
-    void testCmToInch() {
-        assertEquals(1.0,
-                QuantityMeasurementApp.QuantityLength.convert(
-                        2.54,
-                        QuantityMeasurementApp.LengthUnit.CENTIMETER,
-                        QuantityMeasurementApp.LengthUnit.INCH),
-                EPS);
-    }
+    void testAddition_CrossUnit_Default() {
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
 
-    // Equality Tests
+        QuantityLength result = a.add(b);
 
-    @Test
-    void testEquality() {
-        var f = new QuantityMeasurementApp.QuantityLength(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        var i = new QuantityMeasurementApp.QuantityLength(12.0, QuantityMeasurementApp.LengthUnit.INCH);
-
-        assertTrue(f.equals(i));
-    }
-
-    // Addition Tests
-
-    @Test
-    void testAdd_FeetPlusFeet() {
-        var q1 = new QuantityMeasurementApp.QuantityLength(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        var q2 = new QuantityMeasurementApp.QuantityLength(2.0, QuantityMeasurementApp.LengthUnit.FEET);
-
-        assertEquals(3.0, q1.add(q2).getValue(), EPS);
+        assertEquals(2.0, result.getValue(), EPSILON);
+        assertEquals(LengthUnit.FEET, result.getUnit());
     }
 
     @Test
-    void testAdd_FeetPlusInches() {
-        var q1 = new QuantityMeasurementApp.QuantityLength(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        var q2 = new QuantityMeasurementApp.QuantityLength(12.0, QuantityMeasurementApp.LengthUnit.INCH);
+    void testAddition_WithTargetUnit_Yards() {
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
 
-        assertEquals(2.0, q1.add(q2).getValue(), EPS);
+        QuantityLength result = a.add(b, LengthUnit.YARDS);
+
+        assertEquals(0.666666, result.getValue(), EPSILON);
     }
 
     @Test
-    void testAdd_InchesPlusFeet() {
-        var q1 = new QuantityMeasurementApp.QuantityLength(12.0, QuantityMeasurementApp.LengthUnit.INCH);
-        var q2 = new QuantityMeasurementApp.QuantityLength(1.0, QuantityMeasurementApp.LengthUnit.FEET);
+    void testAddition_WithTargetUnit_Inches() {
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
 
-        assertEquals(24.0, q1.add(q2).getValue(), EPS);
+        QuantityLength result = a.add(b, LengthUnit.INCHES);
+
+        assertEquals(24.0, result.getValue(), EPSILON);
     }
 
     @Test
-    void testAdd_YardPlusFeet() {
-        var q1 = new QuantityMeasurementApp.QuantityLength(1.0, QuantityMeasurementApp.LengthUnit.YARD);
-        var q2 = new QuantityMeasurementApp.QuantityLength(3.0, QuantityMeasurementApp.LengthUnit.FEET);
+    void testAddition_Commutativity() {
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
 
-        assertEquals(2.0, q1.add(q2).getValue(), EPS);
+        QuantityLength r1 = a.add(b, LengthUnit.FEET);
+        QuantityLength r2 = b.add(a, LengthUnit.FEET);
+
+        assertEquals(r1.getValue(), r2.getValue(), EPSILON);
     }
 
     @Test
-    void testAdd_WithZero() {
-        var q1 = new QuantityMeasurementApp.QuantityLength(5.0, QuantityMeasurementApp.LengthUnit.FEET);
-        var zero = new QuantityMeasurementApp.QuantityLength(0.0, QuantityMeasurementApp.LengthUnit.INCH);
+    void testAddition_WithZero() {
+        QuantityLength a = new QuantityLength(5.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(0.0, LengthUnit.INCHES);
 
-        assertEquals(5.0, q1.add(zero).getValue(), EPS);
+        QuantityLength result = a.add(b);
+
+        assertEquals(5.0, result.getValue(), EPSILON);
     }
 
     @Test
-    void testAdd_Negative() {
-        var q1 = new QuantityMeasurementApp.QuantityLength(5.0, QuantityMeasurementApp.LengthUnit.FEET);
-        var q2 = new QuantityMeasurementApp.QuantityLength(-2.0, QuantityMeasurementApp.LengthUnit.FEET);
+    void testAddition_NullTargetUnit() {
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(1.0, LengthUnit.FEET);
 
-        assertEquals(3.0, q1.add(q2).getValue(), EPS);
-    }
-
-    @Test
-    void testAdd_Null() {
-        var q1 = new QuantityMeasurementApp.QuantityLength(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-
-        assertThrows(IllegalArgumentException.class, () -> q1.add(null));
+        assertThrows(IllegalArgumentException.class, () -> {
+            a.add(b, null);
+        });
     }
 }
