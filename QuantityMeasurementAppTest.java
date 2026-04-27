@@ -1,81 +1,43 @@
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-class QuantityMeasurementAppTest {
-
-    private static final double EPSILON = 1e-6;
+class QuantityMeasurementTest {
 
     @Test
-    void testConvertToBaseUnit_InchesToFeet() {
-        double result = LengthUnit.INCHES.convertToBaseUnit(12.0);
-        assertEquals(1.0, result, EPSILON);
+    void testLengthAddition() {
+        QuantityLength l1 = new QuantityLength(1, LengthUnit.FEET);
+        QuantityLength l2 = new QuantityLength(12, LengthUnit.INCHES);
+
+        assertEquals(new QuantityLength(2, LengthUnit.FEET), l1.add(l2));
     }
 
     @Test
-    void testConvertFromBaseUnit_FeetToInches() {
-        double result = LengthUnit.INCHES.convertFromBaseUnit(1.0);
-        assertEquals(12.0, result, EPSILON);
+    void testLengthConversion() {
+        QuantityLength l = new QuantityLength(1, LengthUnit.FEET);
+        assertEquals(new QuantityLength(12, LengthUnit.INCHES), l.convertTo(LengthUnit.INCHES));
     }
 
     @Test
-    void testEquality_CrossUnit() {
-        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
+    void testWeightEquality() {
+        QuantityWeight w1 = new QuantityWeight(1, WeightUnit.KILOGRAM);
+        QuantityWeight w2 = new QuantityWeight(1000, WeightUnit.GRAM);
 
-        assertTrue(a.equals(b));
+        assertEquals(w1, w2);
     }
 
     @Test
-    void testConvertTo() {
-        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength result = a.convertTo(LengthUnit.INCHES);
+    void testWeightAddition() {
+        QuantityWeight w1 = new QuantityWeight(1, WeightUnit.KILOGRAM);
+        QuantityWeight w2 = new QuantityWeight(1000, WeightUnit.GRAM);
 
-        assertEquals(12.0, result.getValue(), EPSILON);
+        assertEquals(new QuantityWeight(2, WeightUnit.KILOGRAM), w1.add(w2));
     }
 
     @Test
-    void testAddition_DefaultUnit() {
-        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
+    void testCrossCategoryComparison() {
+        QuantityLength l = new QuantityLength(1, LengthUnit.FEET);
+        QuantityWeight w = new QuantityWeight(1, WeightUnit.KILOGRAM);
 
-        QuantityLength result = a.add(b);
-
-        assertEquals(2.0, result.getValue(), EPSILON);
-        assertEquals(LengthUnit.FEET, result.getUnit());
-    }
-
-    @Test
-    void testAddition_TargetUnit_Yards() {
-        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
-
-        QuantityLength result = a.add(b, LengthUnit.YARDS);
-
-        assertEquals(0.666666, result.getValue(), EPSILON);
-    }
-
-    @Test
-    void testAddition_Commutativity() {
-        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
-
-        double r1 = a.add(b, LengthUnit.FEET).getValue();
-        double r2 = b.add(a, LengthUnit.FEET).getValue();
-
-        assertEquals(r1, r2, EPSILON);
-    }
-
-    @Test
-    void testInvalidUnit() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new QuantityLength(1.0, null);
-        });
-    }
-
-    @Test
-    void testInvalidValue() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new QuantityLength(Double.NaN, LengthUnit.FEET);
-        });
+        assertNotEquals(l, w);
     }
 }

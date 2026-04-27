@@ -1,27 +1,20 @@
 public enum LengthUnit {
-
     FEET(1.0),
     INCHES(1.0 / 12.0),
     YARDS(3.0),
-    CENTIMETERS(1.0 / 30.48); // 1 cm = 1/30.48 feet
+    CENTIMETERS(1.0 / 30.48);
 
-    private final double toFeetFactor;
+    private final double conversionFactorToFeet;
 
-    LengthUnit(double toFeetFactor) {
-        this.toFeetFactor = toFeetFactor;
+    LengthUnit(double conversionFactorToFeet) {
+        this.conversionFactorToFeet = conversionFactorToFeet;
     }
 
-    // Convert value in THIS unit → base unit (feet)
-    public double convertToBaseUnit(double value) {
-        return value * toFeetFactor;
+    public double toBaseUnit(double value) {
+        return value * conversionFactorToFeet;
     }
 
-    // Convert value from base unit (feet) → THIS unit
-    public double convertFromBaseUnit(double baseValue) {
-        return baseValue / toFeetFactor;
-    }
-
-    public double getConversionFactor() {
-        return toFeetFactor;
+    public double fromBaseUnit(double baseValue) {
+        return baseValue / conversionFactorToFeet;
     }
 }
