@@ -8,8 +8,11 @@ public final class QuantityLength {
     private static final double EPSILON = 1e-6;
 
     public QuantityLength(double value, LengthUnit unit) {
-        if (unit == null) throw new IllegalArgumentException("Unit cannot be null");
-        if (!Double.isFinite(value)) throw new IllegalArgumentException("Invalid value");
+        if (unit == null)
+            throw new IllegalArgumentException("Unit cannot be null");
+
+        if (!Double.isFinite(value))
+            throw new IllegalArgumentException("Invalid numeric value");
 
         this.value = value;
         this.unit = unit;
@@ -23,20 +26,23 @@ public final class QuantityLength {
         return unit;
     }
 
-    private double toFeet() {
-        return unit.toFeet(value);
+    // Delegate conversion to unit
+    private double toBaseUnit() {
+        return unit.convertToBaseUnit(value);
     }
 
+    // UC5: convert
     public QuantityLength convertTo(LengthUnit targetUnit) {
-        if (targetUnit == null) throw new IllegalArgumentException("Target unit cannot be null");
+        if (targetUnit == null)
+            throw new IllegalArgumentException("Target unit cannot be null");
 
-        double feet = this.toFeet();
-        double converted = targetUnit.fromFeet(feet);
+        double base = this.toBaseUnit();
+        double converted = targetUnit.convertFromBaseUnit(base);
 
         return new QuantityLength(converted, targetUnit);
     }
 
-    // UC5: Static conversion
+    // Static conversion API
     public static double convert(double value, LengthUnit source, LengthUnit target) {
         if (source == null || target == null)
             throw new IllegalArgumentException("Units cannot be null");
@@ -44,27 +50,30 @@ public final class QuantityLength {
         if (!Double.isFinite(value))
             throw new IllegalArgumentException("Invalid value");
 
-        double feet = source.toFeet(value);
-        return target.fromFeet(feet);
+        double base = source.convertToBaseUnit(value);
+        return target.convertFromBaseUnit(base);
     }
 
-    // UC6: Add (default → first operand unit)
+    // UC6: default addition (result in first operand unit)
     public QuantityLength add(QuantityLength other) {
         return add(other, this.unit);
     }
 
-    // UC7: Add with explicit target unit
+    // UC7: explicit target unit
     public QuantityLength add(QuantityLength other, LengthUnit targetUnit) {
-        if (other == null) throw new IllegalArgumentException("Other cannot be null");
-        if (targetUnit == null) throw new IllegalArgumentException("Target unit cannot be null");
+        if (other == null)
+            throw new IllegalArgumentException("Other operand cannot be null");
 
-        double sumFeet = this.toFeet() + other.toFeet();
-        double result = targetUnit.fromFeet(sumFeet);
+        if (targetUnit == null)
+            throw new IllegalArgumentException("Target unit cannot be null");
+
+        double sumBase = this.toBaseUnit() + other.toBaseUnit();
+        double result = targetUnit.convertFromBaseUnit(sumBase);
 
         return new QuantityLength(result, targetUnit);
     }
 
-    // Equality (UC3+)
+    // Equality (UC1–UC3 behavior preserved)
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -72,12 +81,12 @@ public final class QuantityLength {
 
         QuantityLength other = (QuantityLength) obj;
 
-        return Math.abs(this.toFeet() - other.toFeet()) < EPSILON;
+        return Math.abs(this.toBaseUnit() - other.toBaseUnit()) < EPSILON;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(Math.round(toFeet() / EPSILON));
+        return Objects.hash(Math.round(toBaseUnit() / EPSILON));
     }
 
     @Override

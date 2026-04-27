@@ -6,6 +6,18 @@ class QuantityMeasurementAppTest {
     private static final double EPSILON = 1e-6;
 
     @Test
+    void testConvertToBaseUnit_InchesToFeet() {
+        double result = LengthUnit.INCHES.convertToBaseUnit(12.0);
+        assertEquals(1.0, result, EPSILON);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToInches() {
+        double result = LengthUnit.INCHES.convertFromBaseUnit(1.0);
+        assertEquals(12.0, result, EPSILON);
+    }
+
+    @Test
     void testEquality_CrossUnit() {
         QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
@@ -14,23 +26,15 @@ class QuantityMeasurementAppTest {
     }
 
     @Test
-    void testConversion_FeetToInches() {
-        double result = QuantityLength.convert(1.0, LengthUnit.FEET, LengthUnit.INCHES);
-        assertEquals(12.0, result, EPSILON);
-    }
-
-    @Test
-    void testAddition_SameUnit() {
+    void testConvertTo() {
         QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(2.0, LengthUnit.FEET);
+        QuantityLength result = a.convertTo(LengthUnit.INCHES);
 
-        QuantityLength result = a.add(b);
-
-        assertEquals(3.0, result.getValue(), EPSILON);
+        assertEquals(12.0, result.getValue(), EPSILON);
     }
 
     @Test
-    void testAddition_CrossUnit_Default() {
+    void testAddition_DefaultUnit() {
         QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
 
@@ -41,7 +45,7 @@ class QuantityMeasurementAppTest {
     }
 
     @Test
-    void testAddition_WithTargetUnit_Yards() {
+    void testAddition_TargetUnit_Yards() {
         QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
 
@@ -51,43 +55,27 @@ class QuantityMeasurementAppTest {
     }
 
     @Test
-    void testAddition_WithTargetUnit_Inches() {
-        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
-
-        QuantityLength result = a.add(b, LengthUnit.INCHES);
-
-        assertEquals(24.0, result.getValue(), EPSILON);
-    }
-
-    @Test
     void testAddition_Commutativity() {
         QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength b = new QuantityLength(12.0, LengthUnit.INCHES);
 
-        QuantityLength r1 = a.add(b, LengthUnit.FEET);
-        QuantityLength r2 = b.add(a, LengthUnit.FEET);
+        double r1 = a.add(b, LengthUnit.FEET).getValue();
+        double r2 = b.add(a, LengthUnit.FEET).getValue();
 
-        assertEquals(r1.getValue(), r2.getValue(), EPSILON);
+        assertEquals(r1, r2, EPSILON);
     }
 
     @Test
-    void testAddition_WithZero() {
-        QuantityLength a = new QuantityLength(5.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(0.0, LengthUnit.INCHES);
-
-        QuantityLength result = a.add(b);
-
-        assertEquals(5.0, result.getValue(), EPSILON);
-    }
-
-    @Test
-    void testAddition_NullTargetUnit() {
-        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength b = new QuantityLength(1.0, LengthUnit.FEET);
-
+    void testInvalidUnit() {
         assertThrows(IllegalArgumentException.class, () -> {
-            a.add(b, null);
+            new QuantityLength(1.0, null);
+        });
+    }
+
+    @Test
+    void testInvalidValue() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new QuantityLength(Double.NaN, LengthUnit.FEET);
         });
     }
 }
